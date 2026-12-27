@@ -45,7 +45,7 @@ h2{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;c
 .num{font-variant-numeric:tabular-nums}
 .pbar{height:8px;border-radius:99px;background:var(--track);display:flex;overflow:hidden}
 .pbar i{display:block;height:100%}
-.pbar .d{background:color-mix(in srgb,var(--g) 45%,transparent)} .pbar .s{background:var(--g)}
+.pbar .d{background:var(--g);border-radius:99px}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:18px;border:1px solid var(--glass-line);background:var(--glass);padding:10px 16px;min-height:46px;font-weight:600;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -388,7 +388,7 @@ function buildIcs(o) {
       '<div class="row"><div class="glyph' + (hero ? ' big' : '') + '">' + GLYPH[p.subject] + '</div><div class="grow"><div style="font-weight:600">' + p.subject + '</div><div class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (p.label || shortName(b)) + '</div></div>' +
       (hero ? '<span class="pill num">~' + p.minutes + ' min</span>' : '') + '</div>' +
       '<div class="pp num">' + (p.pages === 1 ? p.from : p.from + '–' + p.to) + '<small>' + (p.pages === 1 ? 'page' : 'pages') + (hero ? '' : ' · ' + p.minutes + 'm') + '</small></div>' +
-      '<div class="pbar" aria-hidden="true"><i class="d" style="width:' + w(p.from - 1) + '%"></i><i class="s" style="width:' + Math.max(2, w(p.pages)) + '%"></i></div>' +
+      '<div class="pbar" aria-hidden="true"><i class="d" style="width:' + w(p.from - 1) + '%"></i></div>' +
       '<div class="adj"><label>Up to page <input type="number" class="to" min="' + p.from + '" max="' + b.pages + '" value="' + p.to + '"></label><label>Minutes <input type="number" class="min" min="5" max="300" step="5" value="' + p.minutes + '"></label></div>' +
       '<div class="row">' + (hero ? '<button class="primary grow" data-act="done" data-i="' + i + '">' + svg('check') + 'Done</button><button class="round" data-act="adj" aria-label="Adjust pages and minutes">' + svg('sliders') + '</button>'
         : '<button class="round" data-act="adj" aria-label="Adjust">' + svg('sliders') + '</button><button class="round primary" data-act="done" data-i="' + i + '" aria-label="Done">' + svg('check') + '</button>') + '</div></section>';
