@@ -6,35 +6,40 @@
 <title>BJS study tracker</title>
 <meta name="claude:search" content="A study tracker for starting the Bangladesh Judicial Service general papers from Class 6 NCTB books. It queues the next 1 to 1.5 hour session across Math, Bangla and English, logs sessions on any day, tracks progress and hours per subject, and exports calendar reminders.">
 <style>
-/* Layout idea: a cozy gradient sky behind frosted glass cards; one large "next session" card leads, everything else is quiet and rounded. */
+/* Layout idea: a calm, low-contrast dusk sky behind frosted glass cards; one large "next session" card leads, everything else is quiet and rounded. */
 :root{
-  --bg1:#fde9dc; --bg2:#e6dcf7; --bg3:#d3eee6;
-  --ink:#2a2233; --muted:#6c6279; --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.85); --track:rgba(60,40,90,.12);
-  --shadow:0 10px 30px rgba(90,60,120,.14);
-  --accent:#ff8e72; --accent2:#ff6f9f; --accent-ink:#3a1522;
-  --math:#4e6bdc; --bangla:#1f9d6c; --english:#d98a14;
-  --warn:#9a4d00; --warn-bg:rgba(255,214,150,.6);
+  --bg1:#f5eee8; --bg2:#ece6ef; --bg3:#e5ece7;
+  --ink:#322b38; --muted:#7a7084; --glass:rgba(255,255,255,.5); --glass-line:rgba(255,255,255,.75); --track:rgba(70,55,90,.09);
+  --shadow:0 8px 28px rgba(80,60,100,.09);
+  --accent:#d9ac98; --accent2:#cfa3ae; --accent-ink:#3a2528;
+  --math:#6f86b8; --bangla:#6e9e86; --english:#be9560;
+  --warn:#85613a; --warn-bg:rgba(231,205,170,.45);
+  --blob1:#ecc9b6; --blob2:#cfc6e2; --blobo:.5;
   --font-body:system-ui,-apple-system,'Noto Sans Bengali','Segoe UI',Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg1:#241638; --bg2:#10303c; --bg3:#3b2a1d;
-  --ink:#f6eefc; --muted:#b9abc9; --glass:rgba(255,255,255,.09); --glass-line:rgba(255,255,255,.2); --track:rgba(255,255,255,.14);
-  --shadow:0 12px 34px rgba(0,0,0,.35);
-  --math:#9db3ff; --bangla:#74e8b0; --english:#ffca7a;
-  --warn:#ffd9a0; --warn-bg:rgba(255,170,70,.18); color-scheme:dark;}}
+  --bg1:#211c2b; --bg2:#1b2630; --bg3:#272220;
+  --ink:#eee8f0; --muted:#a79fb3; --glass:rgba(255,255,255,.065); --glass-line:rgba(255,255,255,.13); --track:rgba(255,255,255,.1);
+  --shadow:0 10px 30px rgba(0,0,0,.28);
+  --accent:#dcb09d; --accent2:#cda4b0; --accent-ink:#2e1f22;
+  --math:#9eb0d6; --bangla:#94c2a9; --english:#d9b886;
+  --warn:#e6cfa8; --warn-bg:rgba(220,180,120,.14);
+  --blob1:#a9745e; --blob2:#5f5690; --blobo:.28; color-scheme:dark;}}
 :root[data-theme="dark"]{
-  --bg1:#241638; --bg2:#10303c; --bg3:#3b2a1d;
-  --ink:#f6eefc; --muted:#b9abc9; --glass:rgba(255,255,255,.09); --glass-line:rgba(255,255,255,.2); --track:rgba(255,255,255,.14);
-  --shadow:0 12px 34px rgba(0,0,0,.35);
-  --math:#9db3ff; --bangla:#74e8b0; --english:#ffca7a;
-  --warn:#ffd9a0; --warn-bg:rgba(255,170,70,.18); color-scheme:dark;}
+  --bg1:#211c2b; --bg2:#1b2630; --bg3:#272220;
+  --ink:#eee8f0; --muted:#a79fb3; --glass:rgba(255,255,255,.065); --glass-line:rgba(255,255,255,.13); --track:rgba(255,255,255,.1);
+  --shadow:0 10px 30px rgba(0,0,0,.28);
+  --accent:#dcb09d; --accent2:#cda4b0; --accent-ink:#2e1f22;
+  --math:#9eb0d6; --bangla:#94c2a9; --english:#d9b886;
+  --warn:#e6cfa8; --warn-bg:rgba(220,180,120,.14);
+  --blob1:#a9745e; --blob2:#5f5690; --blobo:.28; color-scheme:dark;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;color:var(--ink);font:16px/1.4 var(--font-body)}
 body{min-height:100vh;background:linear-gradient(160deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed}
-body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
-body::before{width:300px;height:300px;top:-80px;right:-90px;background:#ff8e72}
-body::after{width:340px;height:340px;bottom:40px;left:-120px;background:#7a6cff}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:var(--blobo);pointer-events:none}
+body::before{width:300px;height:300px;top:-80px;right:-90px;background:var(--blob1)}
+body::after{width:340px;height:340px;bottom:40px;left:-120px;background:var(--blob2)}
 .wrap{max-width:560px;margin:0 auto;padding:22px 16px 120px;display:flex;flex-direction:column;gap:14px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 4px 2px}
 h1{font-size:30px;line-height:1.1;font-weight:700;margin:0;letter-spacing:-.02em;text-wrap:balance}
@@ -49,14 +54,14 @@ h2{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
 .chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--glass);border:1px solid currentColor}
 .s-Math{color:var(--math)} .s-Bangla{color:var(--bangla)} .s-English{color:var(--english)}
 .glow-Math{--g:var(--math)} .glow-Bangla{--g:var(--bangla)} .glow-English{--g:var(--english)}
-.hero{background:linear-gradient(145deg,color-mix(in srgb,var(--g) 28%,transparent),var(--glass) 70%);padding:22px}
+.hero{background:linear-gradient(145deg,color-mix(in srgb,var(--g) 16%,transparent),var(--glass) 70%);padding:22px}
 .hero .pp{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .mini .pp{font-size:22px;font-weight:700}
 .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border-radius:16px;border:1px solid var(--glass-line);background:var(--glass);padding:10px 16px;min-height:44px;font-weight:600;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border:0;font-weight:700;box-shadow:0 8px 20px rgba(255,111,159,.35)}
+button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border:0;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 button.link{border:0;background:none;padding:4px 6px;min-height:0;color:var(--muted);text-decoration:underline;font-weight:500;box-shadow:none}
 button:active{transform:scale(.98)}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -66,7 +71,7 @@ label{font-size:14px}
 details summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;padding:2px 0}
 .seg{display:flex;background:var(--track);border-radius:99px;padding:3px;gap:2px}
 .seg button{border:0;min-height:36px;padding:6px 14px;border-radius:99px;background:none;color:var(--muted);box-shadow:none}
-.seg button[aria-pressed=true]{background:var(--glass);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.15);border:1px solid var(--glass-line)}
+.seg button[aria-pressed=true]{background:var(--glass);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08);border:1px solid var(--glass-line)}
 .bar{height:10px;border-radius:99px;background:var(--track);position:relative}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
 .bar.Math>i{background:var(--math)} .bar.Bangla>i{background:var(--bangla)} .bar.English>i{background:var(--english)}
