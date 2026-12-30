@@ -63,6 +63,11 @@ final class Sched {
         long t = next(sp(c), System.currentTimeMillis());
         if (t < 0) { am.cancel(pi); return; }
         // setAlarmClock needs no special permission and fires on time even in Doze.
-        am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openIntent(c)), pi);
+        try {
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, openIntent(c)), pi);
+        } catch (SecurityException e) {
+            // Exact alarms not allowed: fall back to an inexact alarm instead of crashing.
+            try { am.set(AlarmManager.RTC_WAKEUP, t, pi); } catch (Exception ignored) { }
+        }
     }
 }
