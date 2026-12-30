@@ -30,9 +30,4 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         if (::store.isInitialized) { store.refreshNotif(); store.syncAlarm() }
     }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        store.refreshNotif()
-    }
 }
