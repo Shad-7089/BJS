@@ -9,6 +9,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
+data class Focus(val start: Long, val book: String, val from: Int, val to: Int)
+
 class Store(private val ctx: Context) {
     private val sp = ctx.getSharedPreferences("store", 0)
 
@@ -20,10 +22,9 @@ class Store(private val ctx: Context) {
     var alarmOn by mutableStateOf(true)
     var rep by mutableStateOf(45)
     var quiet by mutableStateOf(23 * 60)
-    var palette by mutableStateOf("mist")
-    var mode by mutableStateOf("auto")
-    var accent by mutableStateOf("")
-    var frost by mutableStateOf("medium")
+    var palette by mutableStateOf("night")
+    var numFont by mutableStateOf("serif")
+    var focus by mutableStateOf<Focus?>(null)
     var notifOk by mutableStateOf(true)
 
     init {
@@ -56,10 +57,11 @@ class Store(private val ctx: Context) {
         alarmOn = o.optBoolean("alarmOn", true)
         rep = o.optInt("rep", 45).takeIf { it in listOf(30, 45, 60, 90) } ?: 45
         quiet = o.optInt("quiet", 23 * 60)
-        palette = o.optString("palette", "mist").takeIf { PALS.containsKey(it) } ?: "mist"
-        mode = o.optString("mode", "auto").takeIf { it in listOf("auto", "light", "dark") } ?: "auto"
-        accent = o.optString("accent", "").takeIf { it in ACCS } ?: ""
-        frost = o.optString("frost", "medium").takeIf { FROSTS.containsKey(it) } ?: "medium"
+        palette = o.optString("palette", "night").takeIf { PALS.containsKey(it) } ?: "night"
+        numFont = o.optString("numFont", "serif").takeIf { it in listOf("serif", "sans", "mono") } ?: "serif"
+        val fo = o.optJSONObject("focus")
+        focus = if (fo != null && fo.optLong("start") > 0 && bookById(fo.optString("book")) != null)
+            Focus(fo.optLong("start"), fo.optString("book"), fo.optInt("from"), fo.optInt("to")) else null
     }
 
     fun toJson(): JSONObject {
@@ -68,7 +70,8 @@ class Store(private val ctx: Context) {
         logs.forEach { arr.put(JSONObject().put("id", it.id).put("d", it.d).put("b", it.b).put("f", it.f).put("t", it.t).put("m", it.m)) }
         o.put("logs", arr).put("len", len).put("low", low).put("start", start)
             .put("days", JSONArray(days.toList())).put("alarmOn", alarmOn).put("rep", rep).put("quiet", quiet)
-            .put("palette", palette).put("mode", mode).put("accent", accent).put("frost", frost)
+            .put("palette", palette).put("numFont", numFont)
+        focus?.let { o.put("focus", JSONObject().put("start", it.start).put("book", it.book).put("from", it.from).put("to", it.to)) }
         return o
     }
 
@@ -79,6 +82,16 @@ class Store(private val ctx: Context) {
 
     fun addLog(book: String, from: Int, to: Int, minutes: Int) {
         logs = logs + LogE(UUID.randomUUID().toString(), todayStr(), book, from, to, minutes)
+        save()
+    }
+
+    fun startFocus(p: Plan, to: Int) {
+        focus = Focus(System.currentTimeMillis(), p.book, p.from, to)
+        save()
+    }
+
+    fun endFocus() {
+        focus = null
         save()
     }
 
